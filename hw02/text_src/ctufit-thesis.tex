@@ -1,0 +1,154 @@
+%% This is the ctufit-thesis example file. It is used to produce theses
+%% for submission to Czech Technical University, Faculty of Information Technology.
+%%
+%% Get the newest version from
+%% https://gitlab.fit.cvut.cz/theses-templates/FITthesis-LaTeX
+%%
+%%
+%% Copyright 2021, Eliska Sestakova and Ondrej Guth
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public Licenese, either version 1.3
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%  https://www.latex-project.org/lppl.txt
+%% and version 1.3 or later is part of all distributions of LaTeX
+%% version 2005/12/01 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%%
+%% The current maintainer of this work is Ondrej Guth.
+%% Contact ondrej.guth@fit.cvut.cz for bug reports.
+%% Alternatively, submit bug reports into the tracker at
+%% https://gitlab.fit.cvut.cz/theses-templates/FITthesis-LaTeX/issues
+%%
+%%
+
+% arara: pdflatex
+% arara: biber
+% arara: pdflatex
+% arara: pdflatex
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CLASS OPTIONS
+% language: czech/english/slovak
+% colour: bw for black&white OR no option for default colour scheme
+% electronic or printed: oneside/twoside (default)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[czech,bw,unicode,oneside]{ctufit-thesis}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FILL IN THIS INFORMATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ctufitsubtitle{NI-KOP - domácí úloha 2}
+\ctufittitle{Řešení problému max. vážené splnitelnosti booleovské formule (MWSAT) pokročilou iterativní metodou} % replace with the title of your thesis
+\ctufittitlefront{Řešení problému max. vážené splnitelnosti booleovské formule (MWSAT) pokročilou iterativní metodou} % replace with the title of your thesis
+\ctufitauthorfull{Aneta Potomská} % replace with your full name (first name(s) and then family name(s) / surname(s)) including academic degrees
+\ctufitauthorsurnames{Potomská} % replace with your surname(s) / family name(s)
+\ctufitauthorgivennames{Aneta} % replace with your first name(s) / given name(s)\ctufitdepartment{Katedra softwarového inženýrství} % replace with the department of your defence
+\ctufitdepartment{Katedra softwarového inženýrství} % replace with the department of your defence    
+\ctufitabstractCZE{Tato práce se zabývá řešením problému maximální vážené splnitelnosti booleovských formulí (MWSAT) pomocí pokročilé heuristiky simulovaného ochlazování. Cílem bylo navrhnout adaptivní algoritmus, který zvládne široké spektrum instancí s různými vlastnostmi a velikostmi bez nutnosti interaktivních zásahů. Postup zahrnuje detailní analýzu parametrů, experimentální ověření úspěšnosti heuristiky. Výsledky ukazují, že navržená heuristika je schopna spolehlivě řešit instance ve stanoveném rozsahu s přijatelnou chybovostí pro varianty M a N.}
+\ctufitkeywordsCZE{MWSAT,simulované ochlazování,experimentální vyhodnocení,iterativní metody, SAT}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% END FILL IN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CUSTOMIZATION of this template
+% Skip this part or alter it if you know what you are doing.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\RequirePackage{iftex}[2020/03/06]
+\iftutex % XeLaTeX and LuaLaTeX
+    \RequirePackage{ellipsis}[2020/05/22] %ellipsis workaround for XeLaTeX
+\else
+    \RequirePackage[utf8]{inputenc}[2018/08/11] %this file encoding
+    \RequirePackage{lmodern}[2009/10/30] % vector flavor of Computer Modern font
+\fi
+
+% hyperlinks
+\RequirePackage[pdfpagelayout=TwoPageRight,colorlinks=false,allcolors=decoration,pdfborder={0 0 0.1}]{hyperref}[2020-05-15]
+
+% uncomment the following to hide all hyperlinks
+% \RequirePackage[pdfpagelayout=TwoPageRight,hidelinks]{hyperref}[2020-05-15]
+
+\RequirePackage{pdfpages}[2020/01/28]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CUSTOMIZATION of this template END
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%
+% DEMO CONTENTS SETTINGS
+% You may choose to modify this part.
+%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{dirtree}
+\usepackage{lipsum,tikz}
+\usepackage{csquotes}
+\usepackage[style=iso-numeric]{biblatex}
+\addbibresource{text/bib-database.bib}
+\usepackage{xurl}
+\usepackage{listings} % typesetting of sources
+\usepackage{subcaption} % for subfigure
+\usepackage{booktabs} % for specialrule
+%theorems, definitions, etc.
+\renewcommand{\figureautorefname}{obrázek}
+\renewcommand{\tableautorefname}{tabulka}
+\renewcommand{\sectionautorefname}{podkapitola}
+\renewcommand{\subsectionautorefname}{oddíl}
+\renewcommand{\subsubsectionautorefname}{pododdíl}
+\renewcommand{\chapterautorefname}{kapitola}
+\renewcommand{\appendixautorefname}{příloha}
+\definecolor{navy}{rgb}{0.0, 0.0, 0.5}
+%theorems, definitions, etc. END
+%%%%%%%%%%%%%%%%%%%%%%
+% DEMO CONTENTS SETTINGS END
+%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document} 
+\frontmatter\frontmatterinit % do not remove these two command
+
+\maketitle 
+\printabstractpage 
+
+\setcounter{tocdepth}{2} % show only chapters, sections, subsections
+\setcounter{secnumdepth}{2} % numbering sections; 4: subsubsection
+\tableofcontents % do not remove this command
+
+\mainmatter\mainmatterinit % do not remove these two commands
+
+%%%%%%%%%%%%%%%%%%%
+% THE THESIS
+% MODIFY ANYTHING BELOW THIS LINE
+%%%%%%%%%%%%%%%%%%%
+
+\setcounter{page}{1}
+% Executive Summary
+% I - Introduction: Znění položené otázky. Protože cílová skupina (kolegové, učitelé) je s problematikou dobře obeznámena a sdílí o tom dokumenty, stačí úvod velmi stručný, na zadání je možno se odkázat.
+% M - Material: Co jsme použili, jak byl experiment uspořádán, co jsme měřili, případně proč. Protože jsme zvolili metriky nezávislé na platformě, nemusíme se o použitém výpočetním systému moc rozšiřovat.
+% R - Results: Naměřená data z experimentu. Pro náš případ by to byla pravděpodobně příloha, je jich docela dost.
+% D - Discussion: Zde interpretace dat. Tedy všechno až po výpočet obou CDF a případného průsečíku. Obě CDF tedy v tabulce a v grafu. Nezapomeňte, že CDF jsou odhady a tedy diskrétní posloupnost. Pokud byste udělali nějakou aproximaci křivkou, muselo by to být uvedeno. Pokud vycházejí chaotické průběhy, které je obtížné interpretovat, je třeba s tím něco udělat:
+%     Možná, že se snažíme naměřit závislosti, které ve skutečnosti neexistují (tady asi ne).
+%     Někde je chyba–může být i v programu, ale i v návrhu experimentu.
+%     Často je to příliš málo běhů randomizovaného algoritmu (100x je opravdu málo).
+\include{text/executive-summary}
+\include{text/introduction}
+\include{text/whitebox/introduction}
+\include{text/blackbox/introduction}
+\include{text/blackbox/material}
+\include{text/blackbox/results}
+\include{text/blackbox/discussion}
+\include{text/resolution}
+
+\appendix\appendixinit % do not remove these two commands
+
+\include{text/results-appendix/detailed-results}
+
+\backmatter % do not remove this command
+
+\printbibliography % print out the BibLaTeX-generated bibliography list
+
+\end{document}

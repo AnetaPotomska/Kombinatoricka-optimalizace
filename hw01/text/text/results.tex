@@ -1,0 +1,89 @@
+\chapter{Výsledky}
+% R - Results: Naměřená data z experimentu. Pro náš případ by to byla pravděpodobně příloha, je jich docela dost.
+
+Všechny výsledky nutné jsou dohledatelné v adresáři označené jako \texttt{results}.
+\dirtree{%
+    .1 results/.
+    .2 gsat2/\DTcomment{složka obsahující csv soubory s vypočtenými metrikami pro každou datovou sadu pro program gsat2}.
+    .2 probsat/\DTcomment{složka obsahující csv soubory s vypočtenými metrikami pro každou datovou sadu pro program probsat}.
+    .2 graphs/\DTcomment{složka s vykreslenými grafy}.
+    .2 maxFlips.csv\DTcomment{podklady pro zvolení hodnot \texttt{MAX-FLIPS} pro každou datovou sadu}.
+}
+
+\section{Hodnoty \texttt{MAX-FLIPS}}\label{text:results-max-flips}
+
+\begin{table}[h]
+    \centering
+    \caption{Výběr hodnoty \texttt{MAX-FLIPS} s procentuální úspěšností nalezení řešení pro tuto hodnotu}
+    \label{tab:max-flips}
+    \begin{tabular}{|c||c|c|c|c|c|c|c|c|}
+        \hline
+         & \multicolumn{2}{|c|}{ruf20-91} & \multicolumn{2}{|c|}{ruf36-157} & \multicolumn{2}{|c|}{ruf50-218} & \multicolumn{2}{|c|}{ruf75-320} \\
+        \hline
+        \texttt{MAX-FLIPS} & gsat & probsat & gsat & probsat & gsat & probsat & gsat & probsat  \\
+        \specialrule{1.5pt}{0pt}{0pt}
+        300 & 87.70 & 89.30 & 60.80 & 68.20 & 40.80 & 52.50 & 20.40 & 29.60 \\
+        \hline
+        500 & 92.60 & 95.30 & 71.80 & 78.40 & 52.30 & 59.80 & 29.40 & 38.20 \\
+        \hline
+        \textbf{1000} & \textbf{97.40} & \textbf{97.50} & 83.60 & 86.00 & 67.40 & 76.20 & 44.40 & 54.60 \\
+        \hline
+        1500 & 98.60 & 99.10 & 89.60 & 91.10 & 74.70 & 79.30 & 51.90 & 61.40 \\
+        \hline
+        2000 & 99.70 & 99.50 & 91.10 & 93.90 & 79.60 & 82.90 & 61.00 & 67.40 \\
+        \hline
+        \textbf{5000} & 100.00 & 99.90 & \textbf{97.40} & \textbf{98.10} & 91.50 & 92.50 & 75.90 & 82.20 \\
+        \hline
+        \textbf{10000} & 100.00 & 100.00 & 99.50 & 99.30 & \textbf{95.80} & \textbf{97.40} & 85.30 & 89.90 \\
+        \hline
+        15000 & 100.00 & 100.00 & 99.70 & 99.50 & 98.00 & 98.10 & 89.70 & 93.20 \\
+        \hline
+        20000 & 100.00 & 100.00 & 100.00 & 99.80 & 98.90 & 98.60 & 91.90 & 95.80 \\
+        \hline
+        25000 & 100.00 & 100.00 & 99.90 & 99.90 & 99.00 & 99.20 & 94.60 & 96.00 \\
+        \hline
+        \textbf{30000} & 100.00 & 100.00 & 99.90 & 99.80 & 99.00 & 99.20 & \textbf{95.10} & \textbf{96.50} \\
+        \hline
+        35000 & 100.00 & 100.00 & 100.00 & 100.00 & 99.30 & 99.60 & 95.90 & 97.80 \\
+        \hline
+        40000 & 100.00 & 100.00 & 100.00 & 100.00 & 99.50 & 99.30 & 96.50 & 97.70 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+V tabulce \ref{tab:max-flips} byly zvýrazněny ty hodnoty \texttt{MAX-FLIPS}, u kterých oba algoritmy dosahovaly alespoň 95\% úspěšnosti. Tato hranice byla zvolena proto, aby oba algoritmy mohly být dostatečně efektivní pro řešení složitých instancí SAT problémů s rozumně zvoleným počtem iterací.
+
+\section{Grafy}
+
+Aby se dalo rozhodnout o tom, který z algoritmů dospěje rychleji (v menším počtu iterací) bylo nutné vytvořit grafy, na kterých se tato skutečnost dá ukázat. Pro každou datovou sadu byl vytvořen:
+\begin{itemize}
+    \item Histogram - Průměrná úspěšnost
+    \item ECDF - Průměrný počet iterací
+    \item ECDF - Vážený počet iterací
+\end{itemize}
+Ty lze najít v příloze \ref{text:detailed-resutls}.
+
+Pro tuto sekci byly pro jejdnoduchou demonstraci vytvořeny tyto grafy přes všechny datové sady:
+\begin{figure}[h]
+    \centering
+    \caption{Grafy přes všechny datasety}
+    \begin{subfigure}{0.5\textwidth}
+        \centering
+        \caption{Histogram - Průměrná úspěšnost}
+        \includegraphics[width=\textwidth]{images/hist_avg_success_all.png}
+    \end{subfigure}
+    \bigskip
+    \begin{subfigure}{\textwidth}
+        \centering
+        \begin{subfigure}{0.5\textwidth}
+            \centering
+            \caption{ECDF - Průměrný počet iterací}
+            \includegraphics[width=\textwidth]{images/ecdf_avg_steps_all.png}
+        \end{subfigure}\hfill%
+        \begin{subfigure}{0.5\textwidth}
+            \centering
+            \caption{ECDF - Vážený počet iterací}
+            \includegraphics[width=\textwidth]{images/ecdf_avg_fined_all.png}
+        \end{subfigure}
+    \end{subfigure}
+\end{figure}

@@ -1,0 +1,8 @@
+\chapter{Diskuze}
+% D - Discussion: Zde interpretace dat. Tedy všechno až po výpočet obou CDF a případného průsečíku. Obě CDF tedy v tabulce a v grafu. Nezapomeňte, že CDF jsou odhady a tedy diskrétní posloupnost. Pokud byste udělali nějakou aproximaci křivkou, muselo by to být uvedeno. Pokud vycházejí chaotické průběhy, které je obtížné interpretovat, je třeba s tím něco udělat:
+
+%     Možná, že se snažíme naměřit závislosti, které ve skutečnosti neexistují (tady asi ne).
+%     Někde je chyba–může být i v programu, ale i v návrhu experimentu.
+%     Často je to příliš málo běhů randomizovaného algoritmu (100x je opravdu málo).
+
+Z histogramů vyplývá, že byl obecně úspěšnější program probsat. Ale o tom, který z algoritmů dospěje rychleji (v menším počtu iterací) k výsledku pak vypovídají grafy distribučních funkcí. První z nich se soustředí na průměrný počet iterací a druhý na vážený počet iterací, kde se neúspěšný běh se počítá jako 10x maxmiální počet iterací (tzv. Penalized Average Runtime). V obou případech je zřetelné, že CDF probsatu je systematicky výše než u druhého algoritmu gsat2. To jasně značí že algoritmus probsat dominuje algoritmus gsat2 a je tudíž rychlejší.

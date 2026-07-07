@@ -1,0 +1,72 @@
+\chapter{Úvod}
+% I - Introduction: Znění položené otázky. Protože cílová skupina (kolegové, učitelé) je s problematikou dobře obeznámena a sdílí o tom dokumenty, stačí úvod velmi stručný, na zadání je možno se odkázat.
+
+\section{Zadání}
+
+Cílem tohoto paperu je nasazení pokročilé heuristiky pro problém vážené splnitelnosti Booleovy CNF formule s maximem jedniček (MWSAT). MWSAT je obecně definován jako: 
+\begin{itemize}
+    \item \textbf{Dáno}: vektor \(X_n\) proměnných \((x_1…x_n),x_i\in0,1\), dále Booleova formule těchto proměnných v konjunktivní normální formě o mm klauzulích (součtových termech), dále pak pro každou proměnnou \(x\) váha \(w(x)\).
+    \item \textbf{Sestrojit}: ohodnocení \(Y\) proměnných \(X\) takové, že \(F(Y)=1\) a součet vah sproměnných, ohodnocených 1, je maximální. 
+\end{itemize}
+
+Heuristika musí zvádat instance rozdílných vlastností (zejména velikosti) bez interaktivních zásahů.
+
+Celé znění zadání lze najít na adrese \href{}{https://courses.fit.cvut.cz/NI-KOP/homeworks/files/task2.html}.
+
+\section{Simulované ochlazování}
+
+Konkrétně v této práci bude použita heuristika simulovaného ochlazování. 
+
+Heuristika simulovaného ochlazování (Simulated Annealing, SA) je optimalizační metoda inspirovaná procesem fyzikálního ochlazování materiálů. Používá se pro nalezení přibližného globálního optima v rozsáhlých a složitých optimalizačních problémech, kde by exaktní metody byly příliš výpočetně náročné.
+
+Z přednášky se jedná pseudokódem o:
+
+\begin{lstlisting}
+Init temp -> T;
+0 -> best;
+while (!frozen (T, ...)) {
+    while (!equilibrium (...)) {
+        state = try(state);
+        if (state.better(best)) state -> best;
+    }
+    T = cool (T, ...);
+}
+\end{lstlisting}
+
+Všechny funkce budou prozkoumány v rámci whitebox fáze. V pseudokódu zde však ještě zmíním metodu \texttt(try), tak jak byla představena na přednášce:
+\begin{lstlisting}
+    function try (state) {
+        q = Q.random_choose();
+        new = q(state);
+        if (new.better(state)) return new;
+        delta = new.howmuchworse(state);
+        if (random(0,1) < exp(- delta/T))return new;
+        return state;
+    }
+\end{lstlisting}
+Tato metoda má právě na starosti přechod do jiného stavu. Do sousedního stavu se přejde vždy, pokud má vyšší váhu než současný stav, nebo s pravděpodobností závislou na teplotě a míře zhoršení.
+
+\subsection{Statový prostor}
+
+Nejdříve se je nutné zamyslet nad stavovým prostorem. Určím proto zde, co je v naší úloze stav a co operace:
+\begin{description}
+    \item[Stav] je vektor bool hodnot o délce rovné počtu proměnných řešené instance. Hodnota i-té pozice v tomto vektoru značí, jestli je příslušná proměnná instance nastavená na true nebo false.
+    item[Operace] je základně flip hodnoty na náhodné pozici ve vektoru (tato skutečnost však bude předmětem jedné z iterací ve white box fázi).
+\end{description}
+Omezením je splnitelnost formule a optimalizačním kritériem je maximální součet vah proměnných ohodnocených 1. 
+
+\subsection{Implementace}
+
+Implementace vybrané pokročilé heuristiky proběhla v jazyce C++. Dále jsem vynaložila snahu k efektivnímu programování od čehož, společně s vybraným jazykem, si slibuji rychlejší časy při řešení problémů. Vzhledem k závislosti na konkrétním zařízení není čas dobrá metrika pro vyhodnocování heuristiky, ale měl by pozitivně přispět k celkovému procesu.   
+
+\subsection{Parametry}
+
+Tato heuristika vyžaduje nastavení několika parametrů:
+\begin{itemize}
+    \item počáteční teplota (\(T_{start}\))
+    \item konečná teplota (\(T_{end}\))
+    \item koeficient chlazení (\(\alpha\))
+    \item počet kroků equilibria (v textu psané jako \(N\), v kódu jako \texttt{innerStepsCount})
+\end{itemize}
+
+Jejich nastavení se bude věnovat následující kapitola.

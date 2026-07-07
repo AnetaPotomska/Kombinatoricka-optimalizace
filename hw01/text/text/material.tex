@@ -1,0 +1,75 @@
+\chapter{Materiály}
+% M - Material: Co jsme použili, jak byl experiment uspořádán, co jsme měřili, případně proč. Protože jsme zvolili metriky nezávislé na platformě, nemusíme se o použitém výpočetním systému moc rozšiřovat.
+
+\section{Programy}
+
+Práce používá dva programy s algoritmy \texttt{gsat} a \texttt{probsat}. 
+Program \texttt{gsat2} s algoritmem \texttt{gsat} a celý jeho zdrojový kód byl převzat z courses stránek předmětu\cite{data_and_programs}. Program \texttt{probsat} řešící stejnojmenný algoritmus byl získán úpravou zdrojového kódu již zmíněného zdrojového kódu programu \texttt{gsat2}.
+
+\section{Datové sady}
+
+Datové sady byly stejně jako programy převzaty z courses stránek předmětu. Konkrétně se jedná o sady pocházející z části "3-SAT náhodně generované instance, splnitelné":
+\begin{itemize}
+    \item ruf20-91	
+    \item ruf36-157	
+    \item ruf50-218	
+    \item ruf75-320
+\end{itemize}
+První číslo v označení udává počet proměnných, druhé číslo udává počet klauzulí ve formuli. Každá ze zvolených datových sad obsahuje 1000 formulí.
+Všechny tyto sady obsahují obtížné 3-SAT problémy. O tom podle Barta Selmana\cite{selman} vypovídá poměr počtu klauzulí ku počtu formulí, který by pro obttížný 3-SAT problém měl být kolem 4.3, což splňují všechny sady:
+
+\begin{table}[h]
+    \centering
+    \caption{Poměr počtu klauzulí ku počtu formulí datových sad}
+    \begin{tabular}{|c|c|}
+        \hline
+        Název sady & Poměr \\
+        \specialrule{1.5pt}{0pt}{0pt}
+        ruf20-91 & 4.55 \\
+        \hline
+        ruf36-157 & 4.36 \\
+        \hline
+        ruf50-218 & 4.36 \\
+        \hline
+        ruf75-320 & 4.27 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Poslední, co je o těchto datových sadách nutno zmínit je to, že byly vygenerovány generátorem, který lze dohledat na adrese \href{generátor datové sady}{https://github.com/RalfRothenberger/Power-Law-Random-SAT-Generator}, ten byl podle stránek předmětu upraven tak, aby negeneroval identické klauzule a s vyfiltrováním splnitelných formulí.
+
+\section{Postup}
+
+\subsection{Parametry algoritmů}
+
+Ze zadání byly zadané zásadní parametry:
+\begin{itemize}
+    \item \textbf{gsat:} \texttt{p=0.4}
+    \item \textbf{probsat:} \texttt{cm=0, cb=2.3}
+\end{itemize}
+Ale už nebylo zmíněno, jako hodnoty zvolit pro parametry \texttt{MAX-TRIES} a \texttt{MAX-FLIPS}. 
+Hodnota \texttt{MAX-TRIES} byla nastavena na 1, neboť by při pozdějším zkoumání grafů CDF by docházelo k "přeskokům/restartům". 
+
+Zvolení hodnoty \texttt{MAX-FLIPS} bylo komplikovanější vzhledem k povaze obou algoritmů. Postupně byly experimentálně vyzkoušeny potenciální hodnoty \texttt{MAX-FLIPS} pro každou datovou sadu. V ní byl každý problém spuštěn jenom jednou tím, že se zde vyžaduje získání aspoň hrubé představy, jak tuto proměnnou nastavit. Takto byla spočtena procentuální úspěšnost běhů pro oba algoritmy a na základě toho zvolena hodnota \texttt{MAX-FLIPS} pro každou datovou sadu, více v \ref{text:results-max-flips}.
+
+Každý algoritmus byl pak pouštěn s parametrem \texttt{-r time}, který slouží pro řízení generátoru pseudonáhodných čísel. Konkrténě hodnota \texttt{time} značí, že jako seed generátoru se bere výsledek z funkce \texttt{gettimeofday()}.
+
+\subsection{Spouštění obou programů}
+
+Oba programy byly postupně spuštěny tisíckrát pro každý problém v datových sadách. Jednalo se tedy o 1000 problémů ze sady $ \cdot $ 1000 spuštění, tudíž milion běhů každého programu na jednotlivých datových sadách. To celkově dělá osm milionů běhů, které jsou pro tento úkol přehršel. 
+
+Hlavním důvodem proč, každou instanci spouštět tisíckrát je odolnost vůči náhodnosti, která je přítomna v obou implementacích zkoumaných algoritmů. Spuštění algoritmu na stejné instanci vícekrát poskytuje lepší odhad skutečné výkonnosti díky zprůměrování výsledků. To se právě dále projeví v analýze histogramů a distribučních funkcí.
+
+Pro každou datovou sadu byl vytvořen csv soubor, kde jsou přehledně spočteny primární metriky:
+\begin{itemize}
+    \item Počet splněných instancí
+    \item Počet nesplněných instancí
+    \item Počet kroků
+\end{itemize}
+a sekundární metriky:
+\begin{itemize}
+    \item Procentuální úspěšnost
+    \item Průměrný počet kroků
+    \item Průměrný počet kroků s penalizací při neúspěchu
+\end{itemize}
+Data sekundárních metrik byly dále zpracovány do histogramů a distribučních funkcí.

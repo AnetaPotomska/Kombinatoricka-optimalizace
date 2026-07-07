@@ -1,0 +1,12 @@
+\section{Diskuze}
+% D - Discussion: Zde interpretace dat. Tedy všechno až po výpočet obou CDF a případného průsečíku. Obě CDF tedy v tabulce a v grafu. Nezapomeňte, že CDF jsou odhady a tedy diskrétní posloupnost. Pokud byste udělali nějakou aproximaci křivkou, muselo by to být uvedeno. Pokud vycházejí chaotické průběhy, které je obtížné interpretovat, je třeba s tím něco udělat:
+
+%     Možná, že se snažíme naměřit závislosti, které ve skutečnosti neexistují (tady asi ne).
+%     Někde je chyba–může být i v programu, ale i v návrhu experimentu.
+%     Často je to příliš málo běhů randomizovaného algoritmu (100x je opravdu málo).
+
+První poznatek z vytvořené tabulky \ref{tab:res} tabulky je ten, že se skutečně algoritmus chová podobně pro varianty M a N a pak pro Q a R. Dále je z ní jasně patrné, že algoritmus pracuje uspokojivě dobře pro varianty M a N napříč všemi datovými sadami podle průměrné relativní odchylky. Samozřejmě u poslední datové sady se 100 proměnnými tuto skutečnost nelze ověřit, ale minimálně lze vidět, že vždy byl schopný nalézt kombinaci, která řeší daný problém. 
+
+Pro sady Q a R už tak úspěšný nebyl, dokonce až tak moc, že nebyl ani v jedné datové sadě kolem fázového přechodu schopný najít aspoň správné řešení. V sadě wuf20-71 byl algoritmus pro Q i R v polovině případů úspěšný. Zpravidla když nalezl platnou kombinaci, tak byla také optimální, tohoto faktu si lze všimnout z grafů \ref{fig:clauses-71} a \ref{fig:succ-71}.
+ 
+Domnívám se, že aby implementace dobře fungovala i pro záludnější sady Q a R muselo by dojít k vylepšení relaxační funkce a vytvoření adaptačních mechanismů. Tyto skutečnosti nebudu již dále prozkoumávat, jinak bych se jim věnovala v nové whitebox fázi. 

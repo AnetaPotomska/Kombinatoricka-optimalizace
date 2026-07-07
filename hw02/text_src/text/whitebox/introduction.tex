@@ -1,0 +1,263 @@
+\chapter{Whitebox fáze}
+
+V rámci této fáze se pokusím odladit parametry uvažované heuristiky případně další složky algoritmu jako je například relaxace v rámci funkce \texttt{cost}.
+
+\section{1. iterace}
+
+Počáteční nastavení proběhlo velice primitivní spíše pro odlazení napsaného kódu a jako odrazový můstek pro další iterace.
+
+\subsection{Nastavení}
+\begin{itemize}
+    \item \textbf{počáteční stav}: Je nastaven náhodně tím, že se z něj v dalších fázích stejně vyskočí a bude prozkoumané velké množství dalších stavů.
+    \item \textbf{počáteční teplota}: Je nastavena jako součet všech vah, aby byla heuristika dobře přizpůsobitelné více instancím. 
+    \item \textbf{konečná teplota}: Je nastavena jako \(\dfrac{T_{start}}{1000}\), aby se pro většinu dodaných instancí blížila k 0. 
+    \item \textbf{koeficient chlazení}: Nastaven jako konstanta 0,95 (na základě cvičení).
+    \item \textbf{počet kroků equilibria}: Nastaven jako konstanta 50 (na základě cvičení).
+    \item \textbf{frozen()}: Zmražení nastane po dosažení teploty nižší než \(T_{end}\).
+    \item \textbf{equilibrium()}: Určeno podle počtu jeho počtu kroků.
+    \item \textbf{cool()}: Aktualizování teploty jeho přenásobením  koeficientem chlazení.
+    \item \textbf{try()}: Implementován podle přednášky.
+    \item \textbf{getRandomNeighbour()}: Vytvoří z dodaného stavu stav nový, kde je flipnutý jeden náhodný bit.
+    \item \textbf{setStateParameters()}: Nastavuje často používané hodnoty jako je počet splněných klauzulí, váha (myšleno jako součet vah true hodnot stavu) a cena.  
+    \item \textbf{setStateCost()}: Cena je oproti váze navíc penalizovaná pro neplatné kombinace. Pro platné kombinace je stejná jako váha. Pro neplatné je navíc váha přenásobená penalizačním faktorem. Ten je vypočítán jako počet splněných klauzulí ku celkovému počtu klauzulí instance.
+\end{itemize}
+
+\subsection{Ověření}
+
+Vzhledem k úvodnímu testování jsem zvolila jednu z lehčích sad, jehož instance jsou pod prahem fázového přechodu. Konkrétně jsem vybrala prvních 7 instancí ze sady wuf20-71-M a spustila je vždy jednou.
+
+\begin{figure}[hbt!]
+    \centering
+    \caption{Vývoj ceny pro instanci wuf20-02 ze sady wuf20-71-M}
+    \includegraphics[width=0.65\linewidth]{text//whitebox//img/wuf20-71-M_wuf20-02.png}
+    \end{figure}
+
+\begin{figure}[hbt!]
+    \centering
+    \caption{Vývoj ceny pro instanci wuf20-06 ze sady wuf20-71-M}
+    \includegraphics[width=0.65\linewidth]{text//whitebox//img/wuf20-71-M_wuf20-06.png}
+    \end{figure}
+
+
+\begin{table}[hbt!]
+    \centering
+    \caption{Validita prvních 7 instancí ze sady wuf20-71-M}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        Instance & F(Y) & Výsledná váha & Optimální váha & Maximální váha \\
+        \hline
+        wuf20-01 & 0 & 7056 & 6829 & 7076 \\
+        wuf20-02 & 0 & 4057 & 3972 & 4254 \\
+        wuf20-03 & 0 & 5122 & 4933 & 5158 \\
+        wuf20-04 & 0 & 7283 & 7057 & 7694 \\
+        wuf20-05 & 1 & 7095 & 7095 & 7490 \\
+        wuf20-06 & 1 & 2319 & 2319 & 2328 \\
+        wuf20-07 & 0 & 1884 & 1690 & 1888 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Z těchto ukázek lze vypozorovat to, že aktuálně algoritmus buď nalezne řešení s optimální váhou nebo jej nenalezne a výsledná váha je vyšší než optimální, ale lze vypozorovat, že není nutně možné maximální. Zřejmě má tento algoritmus tendence přijímat nový nevyhovující sousední stav příliš snadno. To by mohlo být spraveno úpravou relaxační funkce.
+Z grafů lze vidět, že se provádí relativně dlouhá fáze diverzifikace, která by mohla být zapříčiněna náhodnou volbou souseda. Dále mi z druhého grafu připadá, že při nalezení optimální ceny má algoritmus tendence běžet zbytečně dlouho.  
+
+\section{2. iterace}
+
+Tato iterace se bude věnovat zlepšení penalizace pro nevyhovující kombinace.
+
+\subsection{Nastavení}
+
+Pokusila jsem se nejprve opravit relaxační funkci, respektive upravit penalizaci nevyhovujícím stavům. Abych nepřidávala další závislost, rozhodla jsem se stávající výpočet přenásobit penalizační konstantou. 
+
+\subsection{Ověření}
+Nejdříve jsem si zkoušela na náhodných instancích její různé náhodné hodnoty od 0 do 1, jestli by se mi nepodařilo lépe vymyslet rozsah. Místo dohadů jsem nakonec vyzkoušela hodnoty s krokem 0.05. Tentokrát jsem zkusila o něco těžší sadu wuf20-91-M, kde jsem spustila prvních 100 instancí:
+\begin{table}[hbt!]
+    \centering
+    \caption{Různá konstanta relaxace pro sadu wuf20-91-M}
+    \begin{tabular}{|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|}
+            \hline
+        Relaxační konstanta & podíl validních SAT kombinací & Průměrná relativní chyba (všechna) [\%] & Průměrná relativní chyba (SAT=1) [\%] & Průměrná relativní chyba (SAT=0) [\%]  \\
+        \hline
+        0.00 & .050000 & 44.138223 & .939020 & 46.411865 \\
+        0.05 & .750000 & 3.379799 & 1.220940 & 9.856376 \\
+        0.10 & .900000 & 2.311454 & .828094 & 15.661690 \\
+        0.15 & .910000 & 2.246084 & .447651 & 20.430233 \\
+        0.20 & .940000 & 1.174814 & .229919 & 15.978166 \\
+        0.25 & .920000 & 1.871665 & .296619 & 19.984687 \\
+        0.30 & .940000 & 1.708840 & .653431 & 18.243566 \\
+        0.35 & .930000 & 1.881198 & .419098 & 21.306228 \\
+        0.40 & .890000 & 2.265816 & .484556 & 16.677827 \\
+        0.45 & .900000 & 2.322808 & .366498 & 19.929590 \\
+        0.50 & .930000 & 1.921733 & .483738 & 21.026514 \\
+        0.55 & .900000 & 1.979128 & .102827 & 18.865830 \\
+        0.60 & .920000 & 1.919777 & .368271 & 19.762087 \\
+        0.65 & .920000 & 1.967483 & .354126 & 20.521087 \\
+        0.70 & .930000 & 1.796506 & .233476 & 22.562471 \\
+        0.75 & .900000 & 2.233130 & .424850 & 18.507650 \\
+        0.80 & .930000 & 1.495847 & .018905 & 21.118071 \\
+        0.85 & .910000 & 1.916217 & .188795 & 19.382366 \\
+        0.90 & .920000 & 1.736890 & .024670 & 21.427412 \\
+        0.95 & .810000 & 2.842518 & .020359 & 14.873826 \\
+        1.00 & .500000 & 4.331366 & 0 & 8.662732 \\
+        \hline
+    \end{tabular}
+\end{table}
+\footnote{Průměrná relativní chyba byla počítaná v absolutní hodnotě}
+
+Nejlépe vycházejí hodnoty 0.8 až 0.9, pro dobrou průměrnou relativní chybu pro platné kombinace nakonec volím tuto konstantu jako 0.8.
+
+\section{3. iterace}
+
+V této iteraci se budu soustředit na vhodnější výběr souseda, abych zkrátila dobu diverzifikace. Místo naivního flipu náhodné proměnné se pokusím o inteligentnější výběr. 
+
+\subsection{Nastavení}
+
+Napadla mě varianta, která by zkoušela největší gain po flipu jakékoliv proměnné, podobně jak to dělal algoritmus probSAT z prvního úkolu. Tato varianta mi, ale přišla velice složitá a náročná na čas, proto jsem od ní odpustila.
+
+Můj další nápad bylo flipnutí proměnné z jedné nesplněné klauzule pro nevyhovující kombinace (pro vyhovující ponechám random flip). Původně jsem zamýšlela vybrat první nesplněnou klauzuli, ale později mi došlo, že do algoritmu zanáším závislost na pořadí klauzulí. Tohle by bylo řešitelné, kdybych mohla klauzule projít všechny a vybrat všechny nesplněné a z nich si jednu náhodně zvolit. Tento přístup mi, ale připadal příliš časově složitý, což by mi neusnadnilo další ověřování. 
+
+Finálně jsem se proto rozhodla pro vybrání několika klauzulí, které všechny projdu a vytáhnu si jenom ty neplatné. Jednu z nich náhodně vyberu a z ní pak náhodně vyberu proměnnou na flipnutí. Pokud by ani jedna klauzule nebyla neplatná, tak se prostě přistoupí k náhodnému flipu jako tomu bylo doposud.
+
+\subsection{Ověření}
+
+Je nutné zvolit, kolik náhodných klauzulí budu procházet, tohle je očividně závislé na počtu všech klauzulí, což se liší napříč instancemi. Vyberu tedy \(\dfrac{1}{i}\) kaluzulí. Postupně jsem nastavila i na 1 až 8 s krokem 1 nad sadou wruf36-157-M, konkrétně jsem testovala prvních 100 instancí z této sady:
+\begin{table}[hbt!]
+    \centering
+    \caption{Různá konstanta souseda pro sadu wruf36-157-M}
+    \begin{tabular}{|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|}
+            \hline
+        Konstanta souseda & podíl validních SAT kombinací & Průměrná relativní chyba (všechna) [\%] & Průměrná relativní chyba (SAT=1) [\%] & Průměrná relativní chyba (SAT=0) [\%]  \\
+        \hline
+        1 & 1.000000 & .186455 & .186455 & N/A \\
+        2 & 1.000000 & .343544 & .343544 & N/A \\
+        3 & .990000 & .430759 & .228971 & 20.407700 \\
+        4 & .980000 & .675336 & .278089 & 20.140400 \\
+        5 & .950000 & 1.732642 & .524788 & 24.681860 \\
+        6 & .930000 & 1.591607 & .122556 & 21.108985 \\
+        7 & .910000 & 1.681115 & .196800 & 16.689188 \\
+        8 & .900000 & 1.951973 & .154230 & 18.131660 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Z tabulky jde vidět, že lze uvažovat jenom i rovno 1 nebo 2. Vzhledem k tomu, že jsem chtěla dosáhnout toho, aby nebylo nutné procházet všechny klauzule, přikloním se spíše k 2. 
+
+\section{4. iterace}
+
+Pokusím se upravit metodu frozen, aby při nalezení optimální ceny algoritmus neběžel zbytečně dlouho.
+
+\subsection{Nastavení}
+
+Na základě přednášky jsem upravila metodu tak, aby došlo ke zmražení když dojde jenom k \(j\)\% přijatých nových stavů v rámci vnitřního cyklu. Díky toho mohu nastavit konečnou teplotu, tak jak jsem od začátku zamýšlela a to tedy blízko 0, konkrétně jsem se rozhodla pro hodnotu 0.0000001.  
+
+\subsection{Ověření}
+
+Hodnotu \(j\) jsem postupně nastavila od 2\% do 10\% s krokem 1\%, sáhla jsem po větší sadě wuf75-325-M, kde jsem na prvních 100 instancích vyzkoušela různé hodnoty:  
+\begin{table}[hbt!]
+    \centering
+    \caption{Různá konstanta zmražení pro sadu wuf50-218-M}
+    \begin{tabular}{|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|}
+            \hline
+        Konstanta zmražení & podíl validních SAT kombinací & Průměrná relativní chyba (všechna) [\%] & Průměrná relativní chyba (SAT=1) [\%] & Průměrná relativní chyba (SAT=0) [\%]  \\
+        \hline
+        0.00 & .890000 & 1.557553 & .430989 & 10.672472 \\
+        0.01 & .930000 & 2.023683 & 1.435493 & 9.838200 \\
+        0.02 & .880000 & 2.204917 & 1.310546 & 8.763633 \\
+        0.03 & .930000 & 2.602879 & 2.076577 & 9.595171 \\
+        0.04 & .930000 & 2.594986 & 1.976895 & 10.806757 \\
+        0.05 & .940000 & 2.624099 & 2.227925 & 8.830816 \\
+        0.06 & .950000 & 2.669348 & 2.287777 & 9.919180 \\
+        0.07 & .920000 & 3.244736 & 2.728302 & 9.183725 \\
+        0.08 & .920000 & 2.872413 & 2.543648 & 6.653200 \\
+        0.09 & .900000 & 3.027581 & 2.495058 & 7.820280 \\
+        0.10 & .930000 & 3.048028 & 2.736547 & 7.186271 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Na základě tabulky mi přijde, že kolem hodnoty 5\% je dosaženo pořád uspokojivých výsledků, takže jsem zvolila tu.
+
+\section{5. iterace}
+
+Zatím jsem používala parametry \(N\) a \(\alpha\) konstantní, ale bez jakéhokoliv ověření. Oba parametry spolu úzce souvisí, neboť nastavují počet kroků heuristiky. K jejich nastavení proto použiji faktorový návrh.
+
+\subsection{Nastavení}
+
+Počet kroků vnitřního cyklu bude nutně závislý na velikosti instance, respektive počtu proměnných. Parametr \(N\) si proto vyjádřím jako \(N = count_{variables} * N_k\). Ve faktorovém návrhu pak místo \(N\) budu určovat hodnotu \(N_k\). 
+
+Při nastavování hodnot se budu řídit znalostmi ze cvičení na základě toho určím i přibližné rozsahy:
+\begin{itemize}
+    \item \textbf{Konstanta chlazení}: \(\alpha\) nastavím na 0.87 do 0.99 s krokem 0.03
+    \item \textbf{Velikost vnitřního cyklu}: \(N_k\) nastavím na 0.4 do 2 s krokem 0.4 
+\end{itemize}
+
+\subsection{Ověření}
+
+Vyzkouším variantu M nad sadami wuf20-91, wruf36-157 a wuf50-218 a vždy prvních 10 instancí. V tabulkách je v každém vnitřním políčku vyznačen podíl validních SAT kombinací / průměrná relativní chyba (všechna) v procentech.
+
+\begin{table}[hbt!]
+    \centering
+    \caption{Faktorový návrh pro sadu wuf20-91-M}
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        Alpha/Nk & 0.4 & 0.8 & 1.2 & 1.6 & 2.0 \\
+        \hline
+        0.87 & 0.000 / 56.118 & 0.000 / 46.395 & 0.900 / 1.020 & 0.900 / 1.020 & 1.000 / 0.000 \\
+        0.90 & 0.000 / 63.666 & 0.000 / 63.666 & 1.000 / 0.000 & 1.000 / 0.000 & 1.000 / 0.000 \\
+        0.93 & 0.000 / 60.261 & 0.000 / 60.261 & 1.000 / 0.000 & 1.000 / 0.000 & 1.000 / 0.000 \\
+        0.96 & 0.000 / 51.780 & 0.000 / 46.395 & 1.000 / 0.000 & 1.000 / 0.000 & 1.000 / 0.000 \\
+        0.99 & 0.000 / 51.513 & 0.000 / 52.096 & 1.000 / 0.000 & 1.000 / 0.000 & 1.000 / 0.000 \\
+        0.99 & 0.000 / 55.425 & 0.000 / 55.425 & 1.000 / 0.683 & 1.000 / 0.418 & 1.000 / 0.000 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[hbt!]
+    \centering
+    \caption{Faktorový návrh pro sadu wruf36-157-M}
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        Alpha/Nk & 0.4 & 0.8 & 1.2 & 1.6 & 2.0 \\
+        \hline
+        0.87 & 0.000 / 36.993 & 0.000 / 36.212 & 1.000 / 2.108 & 1.000 / 2.108 & 1.000 / 0.235 \\
+        0.90 & 0.000 / 46.091 & 0.000 / 46.091 & 1.000 / 1.480 & 1.000 / 1.480 & 1.000 / 0.897 \\
+        0.93 & 0.000 / 34.759 & 0.000 / 34.759 & 1.000 / 0.188 & 1.000 / 0.900 & 1.000 / 0.746 \\
+        0.96 & 0.000 / 40.937 & 0.000 / 40.937 & 1.000 / 1.311 & 1.000 / 0.565 & 1.000 / 0.166 \\
+        0.99 & 0.000 / 55.425 & 0.000 / 55.425 & 1.000 / 0.683 & 1.000 / 0.418 & 1.000 / 0.000 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[hbt!]
+    \centering
+    \caption{Faktorový návrh pro sadu wuf50-218-M}
+    \begin{tabular}{|c|ccccc|}
+        \hline
+        Alpha/Nk & 0.4 & 0.8 & 1.2 & 1.6 & 2.0 \\
+        \hline
+        0.87 & 0.000 / 45.615 & 0.000 / 45.615 & 1.000 / 1.440 & 1.000 / 1.329 & 1.000 / 0.938 \\
+        0.90 & 0.000 / 58.120 & 0.000 / 57.452 & 1.000 / 1.353 & 1.000 / 1.353 & 1.000 / 0.233 \\
+        0.93 & 0.000 / 72.572 & 0.000 / 72.572 & 1.000 / 0.932 & 1.000 / 1.582 & 1.000 / 0.557 \\
+        0.96 & 0.000 / 33.271 & 0.000 / 33.271 & 1.000 / 1.215 & 1.000 / 0.937 & 1.000 / 1.319 \\
+        0.99 & 0.000 / 46.703 & 0.000 / 46.703 & 1.000 / 1.083 & 1.000 / 1.036 & 1.000 / 0.208 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Z tabulek mi vyplývá, že nejlepší kombinace je 0.99 s 2.0 nebo možná s 1.6. Vzhledem k časové náročnosti jsem se rozhodla pro kombinaci 0.99 a 1.6.
+
+\section{Souhrn nastavení}\label{text:result_settings}
+
+\begin{itemize}
+    \item \textbf{počáteční stav}: Je nastaven náhodně tím, že se z něj v dalších fázích stejně vyskočí a bude prozkoumané velké množství dalších stavů.
+    \item \textbf{počáteční teplota}: Je nastavena jako součet všech vah, aby byla heuristika dobře přizpůsobitelné více instancím. 
+    \item \textbf{konečná teplota}: Je nastavena tak, aby se blížila k 0, konkrétně na hodnotu 0.0000001. 
+    \item \textbf{koeficient chlazení}: Nastaven jako konstanta 0,99.
+    \item \textbf{počet kroků equilibria}: Nastaven proměnlivě podle počtu proměnných. Rovná se počtu proměnných krát konstanta 1.6
+    \item \textbf{frozen()}: Zmražení nastane po dosažení teploty nižší než \(T_{end}\) a nebo když počet přijatých nových stavů v rámci vnitřního cyklu bude nižší než 5\%.
+    \item \textbf{equilibrium()}: Určeno podle počtu jeho počtu kroků.
+    \item \textbf{cool()}: Aktualizování teploty jeho přenásobením  koeficientem chlazení.
+    \item \textbf{try()}: Implementován podle přednášky.
+    \item \textbf{getRandomNeighbour()}: Vytvoří z dodaného stavu stav nový. Ze současného stavu se vybere polovina náhodných klauzulí, které všechny projdu a vytáhnu si jenom ty neplatné. Jednu z nich náhodně vyberu a z ní pak náhodně vyberu proměnnou na flipnutí. Pokud by ani jedna klauzule nebyla neplatná, tak se prostě přistoupí k flipu náhodné proměnné. 
+    \item \textbf{setStateParameters()}: Nastavuje často používané hodnoty jako je počet splněných klauzulí, váha (myšleno jako součet vah true hodnot stavu) a cena.  
+    \item \textbf{setStateCost()}: Cena je oproti váze navíc penalizovaná pro neplatné kombinace. Pro platné kombinace je stejná jako váha. Pro neplatné je navíc váha přenásobená penalizačním faktorem a penalizační konstantou. Penalizační faktor je vypočítán jako počet splněných klauzulí ku celkovému počtu klauzulí instance. Penalizační konstanta byla určena jako 0.8.
+\end{itemize}

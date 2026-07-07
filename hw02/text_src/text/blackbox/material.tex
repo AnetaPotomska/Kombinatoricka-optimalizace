@@ -1,0 +1,36 @@
+\section{Materiály}
+% M - Material: Co jsme použili, jak byl experiment uspořádán, co jsme měřili, případně proč. Protože jsme zvolili metriky nezávislé na platformě, nemusíme se o použitém výpočetním systému moc rozšiřovat.
+
+\subsection{Program}
+V rámci této fáze bude spouštěn program heuristiky simulovaného ochlazení. Jeho nastavení odpovídá souhrnému nastavení, jak bylo popsáno na konci whitebox fáze (viz \ref{text:result_settings}).
+
+\subsection{Datové sady}
+
+Datové sady byly převzaty z courses stránek předmětu. Konkrétně se jedná o sady pocházející z části "MAX W SAT instance na bázi SATLIB instancí":
+\begin{itemize}
+    \item wuf20-71
+    \item wuf20-91	
+    \item wruf36-157
+    \item wuf50-218
+    \item wuf75-325
+    \item wuf100-430
+\end{itemize}
+
+Všechny tyto sady kromě té poslední obsahují i optimální řešení, které umožní srovnání a nalezení relativní odchylky.
+
+Všechny tyto sady kromě první obsahují obtížné 3-SAT problémy. O tom podle Barta Selmana\cite{selman} vypovídá poměr počtu klauzulí ku počtu formulí, který by pro obtížný 3-SAT problém měl být kolem 4.3.
+
+Všechny sady kromě té předposlední obsahují 1000 instancí, předposlední jenom 100. Vzhledem k časové náročnosti jsem se nakonec rozhodla použít u všech datových sad jenom prvních 100. Díky toho nebudu muset předposlední sadu muset normalizovat.
+
+Každá sada obsahuje 4 varianty, kdy se ze zadání předpokládá podobné chování pro varianty M a N, a pak pro Q a R. Varianty Q a R jsou zákeřnější a před samotným testováním nepředpokládám na těchto sadách valné výsledky.
+
+\subsection{Postup}
+
+Pro každou instanci je nutné potlačit variaci z randomizace, což provedu opakovaným spuštěním této instance se stejnými parametry, kde ve výsledku budu uvažovat jenom agregované hodnoty, v tomto případě průměr. Rozhodla jsem se proto měřit pro každou instanci 10 běhů. To znamená, že každá varianta z vybrané datové sady bude vyžadovat \(10 \cdot 100 = 1000\) běhů.
+
+Pro každou datovou sadu v její varianci byl vytvořen csv soubor, kde jsou pro přehledně spočteny metriky pro jejich instance (které byly spuštěny už 10x, takže jde reálně o průměry):
+\begin{itemize}
+    \item Úspěch běhu (podíl validních SAT kombinací)
+    \item Počet splněných klauzulí
+    \item Relativní chyba
+\end{itemize}
